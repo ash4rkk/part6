@@ -9,8 +9,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "server": "json-server --port 3001 --watch db.json"
- },
+  },
   "dependencies": {
+    "axios": "^1.21.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "zustand": "^5.0.15"
