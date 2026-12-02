@@ -13,12 +13,18 @@ const useAnecdoteStore = create((set) => ({
   anecdotes: [],
   filter: '',
   actions: {
-    vote: (id) =>
+    vote: async (id) => {
+      const anecdote = useAnecdoteStore
+        .getState()
+        .anecdotes.find((n) => n.id === id)
+      const updated = await anecdotesService.update(id, {
+        ...anecdote,
+        votes: anecdote.votes + 1,
+      })
       set((state) => ({
-        anecdotes: state.anecdotes.map((a) =>
-          a.id === id ? { ...a, votes: a.votes + 1 } : a,
-        ),
-      })),
+        anecdotes: state.anecdotes.map((n) => (n.id === id ? updated : n)),
+      }))
+    },
     add: async (content) => {
       const newAnecdote = await anecdotesService.createNew(content)
       set((state) => ({ anecdotes: [...state.anecdotes, newAnecdote] }))
