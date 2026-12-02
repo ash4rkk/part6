@@ -1,13 +1,13 @@
 import { create } from 'zustand'
 import anecdotesService from './services/anecdotes'
 
-const getId = () => (100000 * Math.random()).toFixed(0)
-
-const asObject = (anecdote) => ({
-  content: anecdote,
-  id: getId(),
-  votes: 0,
-})
+// const getId = () => (100000 * Math.random()).toFixed(0)
+//
+// const asObject = (anecdote) => ({
+//   content: anecdote,
+//   id: getId(),
+//   votes: 0,
+// })
 
 const useAnecdoteStore = create((set) => ({
   anecdotes: [],
