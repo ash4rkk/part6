@@ -2,8 +2,13 @@ import { useAnecdotes, useAnecdotesActions, useFilter } from '../store'
 
 const AnecdoteList = () => {
   const anecdotes = useAnecdotes()
-  const { vote } = useAnecdotesActions()
+  const { vote, setNotification, remove } = useAnecdotesActions()
   const filter = useFilter()
+
+  const deleteButton = (anecdote) =>
+    anecdote.votes === 0 && (
+      <button onClick={() => remove(anecdote.id)}>delete</button>
+    )
   return (
     <div>
       {anecdotes
@@ -14,7 +19,15 @@ const AnecdoteList = () => {
             <div>{anecdote.content}</div>
             <div>
               has {anecdote.votes}
-              <button onClick={() => vote(anecdote.id)}>vote</button>
+              <button
+                onClick={() => {
+                  vote(anecdote.id)
+                  setNotification(`you voted '${anecdote.content}'`)
+                }}
+              >
+                vote
+              </button>
+              {deleteButton(anecdote)}
             </div>
           </div>
         ))}
