@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import anecdotesService from './services/anecdotes'
+import { devtools } from 'zustand/middleware'
 
 // const getId = () => (100000 * Math.random()).toFixed(0)
 //
@@ -26,52 +27,56 @@ import anecdotesService from './services/anecdotes'
  * }} AnecdoteState
  */
 
-const useAnecdoteStore = create(
-  /** @type {import('zustand').StateCreator<AnecdoteState>} */
-  (
-    (set) => ({
-      anecdotes: [],
-      filter: '',
-      message: '',
-      actions: {
-        vote: async (id) => {
-          const anecdote = useAnecdoteStore
-            .getState()
-            .anecdotes.find((n) => n.id === id)
-          const updated = await anecdotesService.update(id, {
-            ...anecdote,
-            votes: anecdote.votes + 1,
-          })
-          set((state) => ({
-            anecdotes: state.anecdotes.map((n) => (n.id === id ? updated : n)),
-          }))
+export const useAnecdoteStore = create(
+  devtools(
+    /** @type {import('zustand').StateCreator<AnecdoteState>} */
+    (
+      (set) => ({
+        anecdotes: [],
+        filter: '',
+        message: '',
+        actions: {
+          vote: async (id) => {
+            const anecdote = useAnecdoteStore
+              .getState()
+              .anecdotes.find((n) => n.id === id)
+            const updated = await anecdotesService.update(id, {
+              ...anecdote,
+              votes: anecdote.votes + 1,
+            })
+            set((state) => ({
+              anecdotes: state.anecdotes.map((n) =>
+                n.id === id ? updated : n,
+              ),
+            }))
+          },
+          add: async (content) => {
+            const newAnecdote = await anecdotesService.createNew(content)
+            set((state) => ({ anecdotes: [...state.anecdotes, newAnecdote] }))
+          },
+          remove: async (id) => {
+            await anecdotesService.remove(id)
+            set((state) => ({
+              anecdotes: state.anecdotes.filter((n) => n.id !== id),
+            }))
+          },
+          setFilter: (value) => {
+            console.log(value)
+            set(() => ({ filter: value }))
+          },
+          initialize: async () => {
+            const anecdotes = await anecdotesService.getAll()
+            set(() => ({ anecdotes }))
+          },
+          setNotification: (value) => {
+            set(() => ({ message: value }))
+            setTimeout(() => {
+              set(() => ({ message: '' }))
+            }, 5000)
+          },
         },
-        add: async (content) => {
-          const newAnecdote = await anecdotesService.createNew(content)
-          set((state) => ({ anecdotes: [...state.anecdotes, newAnecdote] }))
-        },
-        remove: async (id) => {
-          await anecdotesService.remove(id)
-          set((state) => ({
-            anecdotes: state.anecdotes.filter((n) => n.id !== id),
-          }))
-        },
-        setFilter: (value) => {
-          console.log(value)
-          set(() => ({ filter: value }))
-        },
-        initialize: async () => {
-          const anecdotes = await anecdotesService.getAll()
-          set(() => ({ anecdotes }))
-        },
-        setNotification: (value) => {
-          set(() => ({ message: value }))
-          setTimeout(() => {
-            set(() => ({ message: '' }))
-          }, 5000)
-        },
-      },
-    })
+      })
+    ),
   ),
 )
 
